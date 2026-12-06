@@ -120,7 +120,7 @@ jobs:
                   "- [ ] Review upstream release notes for security fixes, breaking changes, and OS/TLS requirements.",
                   f"- [ ] Update `$Version` and pinned `ZipSha256` / `ExeSha256` in `scripts/download-restic.ps1` to `v{latest_ver}`.",
                   "- [ ] Run `pwsh -NoProfile -File scripts/download-restic.ps1` and `pwsh -NoProfile -File scripts/verify.ps1 -RequireAll` (including real-Restic E2E).",
-                  "- [ ] Regenerate `THIRD_PARTY_NOTICES.md` (`python scripts/generate-third-party-notices.py`) and update `README.md`, `README.ja.md`, and `CHANGELOG.md`.",
+                  "- [ ] Regenerate `THIRD_PARTY_NOTICES.md` (`python scripts/generate-third-party-notices.py`) and update `README.md`, `README.en.md`, and `CHANGELOG.md`.",
                   "- [ ] Run installer build & Windows Sandbox smoke test (`scripts/release.ps1 build` and `scripts/release.ps1 smoke`).",
                   "",
                   "_Opened/updated automatically by `.github/workflows/restic-update-check.yml`._",

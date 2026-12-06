@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before asking, please check [`README.md`](https://github.com/nayuengin/restic-tray/blob/main/README.md), [`docs/ARCHITECTURE.md`](https://github.com/nayuengin/restic-tray/blob/main/docs/ARCHITECTURE.md), and [`docs/AGENT.md`](https://github.com/nayuengin/restic-tray/blob/main/docs/AGENT.md).
+        Before asking, please check [`README.md`](https://github.com/nayuengin/restic-tray/blob/main/README.md) ([English](https://github.com/nayuengin/restic-tray/blob/main/README.en.md)), [`docs/ARCHITECTURE.md`](https://github.com/nayuengin/restic-tray/blob/main/docs/ARCHITECTURE.md), and [`docs/AGENT.md`](https://github.com/nayuengin/restic-tray/blob/main/docs/AGENT.md).
         - Support is best-effort (no SLA).
         - **Privacy & secrets warning**: Redact R2 Account IDs, private bucket/prefix names, and Windows usernames/paths before pasting any config or logs. Never paste R2 keys, repository passwords, or `agent-bridge.json` tokens.
 

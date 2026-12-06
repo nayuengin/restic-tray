@@ -37,7 +37,7 @@ Use the structured forms under [Issues](https://github.com/nayuengin/restic-tray
 
 - **Bug Report**: Provide reproduction steps, expected vs. actual behavior, Restic Tray version (`restic-tray.exe --version`), Windows version, installation method, and redacted logs.
 - **Feature Request**: Explain the concrete problem, proposed solution, and alternatives considered.
-- **Question / Usage Help**: Ask usage or architecture questions after checking [`README.md`](README.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and [`docs/AGENT.md`](docs/AGENT.md).
+- **Question / Usage Help**: Ask usage or architecture questions after checking [`README.md`](README.md) ([English](README.en.md)), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and [`docs/AGENT.md`](docs/AGENT.md).
 - **Security vulnerabilities**: **Never** open a public issue. Follow [`SECURITY.md`](SECURITY.md) and submit a private report via GitHub Private Vulnerability Reporting.
 
 > [!CAUTION]

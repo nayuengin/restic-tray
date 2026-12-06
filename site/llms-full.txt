@@ -1,10 +1,10 @@
 # Restic Tray — Complete Documentation Reference (`llms-full.txt`)
 
-> Pure-Rust Windows system tray app for client-side encrypted periodic backups to Cloudflare R2 with Restic and a built-in 22-tool MCP server.
 > Cloudflare R2 と Restic を用いてクライアント側暗号化バックアップを定期実行する、22 ツール MCP サーバー内蔵の純 Rust 製 Windows タスクトレイ常駐アプリ。
+> Pure-Rust Windows system tray app for client-side encrypted periodic backups to Cloudflare R2 with Restic and a built-in 22-tool MCP server.
 
-- Official Website (EN): https://nayuengin.github.io/restic-tray/
-- Official Website (JA): https://nayuengin.github.io/restic-tray/ja/
+- Official Website (JA): https://nayuengin.github.io/restic-tray/
+- Official Website (EN): https://nayuengin.github.io/restic-tray/en/
 - GitHub Repository: https://github.com/nayuengin/restic-tray
 - Latest Release: https://github.com/nayuengin/restic-tray/releases/latest
 
@@ -24,7 +24,7 @@
 | Encryption | Client-side AES-256-CTR + Poly1305-AES MAC + `scrypt` key derivation via standard restic repository format |
 | Secret storage | Windows DPAPI (`CryptProtectData` + secondary entropy + `Zeroize`) in `config\credentials.dat`; injected into `restic.exe` only via environment variables |
 | Built-in MCP server | `restic-tray.exe --mcp` (22 tools over stdio JSON-RPC 2.0, local Named Pipe `reject_remote_clients(true)` + 256-bit mutual token, headless fallback) |
-| Desktop UI language | Japanese only (online site and docs are bilingual EN / JA) |
+| Desktop UI language | Japanese only (online site and docs are bilingual JA / EN) |
 | Telemetry & update checks | None (zero telemetry, no author-operated servers, no phone-home traffic) |
 | Vendor lock-in | None (standard restic repository recoverable anytime with standalone `restic` CLI) |
 | Affiliation | Unofficial independent OSS; not affiliated with restic or Cloudflare |

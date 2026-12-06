@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="assets/icon.svg" width="96" height="96" alt="Restic Tray icon" />
+  <img src="assets/icon.svg" width="96" height="96" alt="Restic Tray アイコン" />
 </p>
 
 <h1 align="center">Restic Tray</h1>
 
 <p align="center">
-  Pure-Rust Windows system tray app for client-side encrypted periodic backups to Cloudflare R2 with Restic and a built-in 22-tool MCP server.
+  Cloudflare R2 と Restic を用いてクライアント側暗号化バックアップを定期実行する、22 ツール MCP サーバー内蔵の純 Rust 製 Windows タスクトレイ常駐アプリ。
 </p>
 
 <p align="center">
@@ -18,367 +18,366 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> | <a href="README.ja.md">日本語</a>
+  <strong>日本語</strong> | <a href="README.en.md">English</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://nayuengin.github.io/restic-tray/">Website</a>
+  <a href="https://nayuengin.github.io/restic-tray/">公式サイト</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://nayuengin.github.io/restic-tray/docs/">Documentation</a>
+  <a href="https://nayuengin.github.io/restic-tray/docs/">ドキュメント</a>
 </p>
 
 ---
 
-Restic Tray periodically backs up your working folders — including uncommitted changes, binary assets, and non-Git projects — to your own Cloudflare R2 bucket, encrypted client-side on your PC by [restic](https://restic.net/) before upload. Because the destination is a standard restic repository, you can inspect and restore your backups directly with the `restic` CLI even if this app no longer exists.
+Restic Tray は、Git が追わない作業途中のファイルやバイナリ素材も含めて作業フォルダを、利用者自身の Cloudflare R2 バケットへ定期的にバックアップします。データは送信前に PC 上で [restic](https://restic.net/) が暗号化します。保存先は標準の restic リポジトリなので、仮にこのアプリがなくなっても公式 `restic` コマンドだけで一覧表示と復元ができます。
 
 > [!NOTE]
-> - **Unofficial software**: Restic Tray is an independent open-source project and is not affiliated with, endorsed by, or sponsored by [restic](https://restic.net/) or [Cloudflare](https://www.cloudflare.com/).
-> - **UI language**: The desktop GUI and built-in MCP tool descriptions are currently **Japanese only**. Localization is not yet implemented.
-> - **Platform**: Windows 10 / Windows Server 2016 or later (x64) only, with TLS 1.2 or later required (required by bundled `restic.exe` v0.18.0+).
-> - **AI-operated maintenance**: This repository is managed by AI maintainers under the owner's (`@nayuengin`) direction (see [`AGENTS.md`](AGENTS.md)). AI-assisted contributions are welcome with PR disclosure (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+> - **非公式ソフトウェア**: Restic Tray は独立したオープンソースプロジェクトであり、[restic](https://restic.net/) および [Cloudflare](https://www.cloudflare.com/) とは一切関係がありません。
+> - **画面言語**: デスクトップ GUI および内蔵 MCP ツールの説明文は現在 **日本語のみ** です（多言語化は未対応）。
+> - **対応環境**: Windows 10 / Windows Server 2016 以降（x64）専用です。同梱する `restic.exe`（v0.18.0 以降）の要件により、Windows 10 以降および TLS 1.2 以降が必須です。
+> - **AI による運用管理**: 本リポジトリはオーナー（`@nayuengin`）の指揮のもと AI メンテナが管理しています（運用憲章: [`AGENTS.md`](AGENTS.md)）。AI を使ったコントリビューションも、PR での開示を条件に全面的に歓迎します（[`CONTRIBUTING.md`](CONTRIBUTING.md)）。
 
-## Screenshots
+## スクリーンショット
 
-Captured in an isolated environment using synthetic demo data (fictional paths, auto-backup disabled, no real credentials or network access).
+架空のデモデータを用いた隔離環境で撮影しています（架空パス・自動バックアップ無効・実認証情報や外部通信なし）。
 
 <p align="center">
-  <img src="assets/screenshots/overview.png" alt="Restic Tray Overview screen" width="92%" />
+  <img src="assets/screenshots/overview.png" alt="Restic Tray 概要画面" width="92%" />
 </p>
 
 <details>
-<summary>More screenshots (Snapshots, Folders, History, Settings)</summary>
+<summary>その他の画面を見る（スナップショット・フォルダ・履歴・設定）</summary>
 
-| Snapshots (`スナップショット`) | Folders (`フォルダ`) |
+| スナップショット (`スナップショット`) | フォルダ (`フォルダ`) |
 | :---: | :---: |
-| ![Snapshots screen](assets/screenshots/snapshots.png) | ![Folders screen](assets/screenshots/targets.png) |
+| ![スナップショット画面](assets/screenshots/snapshots.png) | ![フォルダ画面](assets/screenshots/targets.png) |
 
-| History (`履歴`) | Settings (`設定`) |
+| 履歴 (`履歴`) | 設定 (`設定`) |
 | :---: | :---: |
-| ![History screen](assets/screenshots/history.png) | ![Settings screen](assets/screenshots/settings.png) |
+| ![履歴画面](assets/screenshots/history.png) | ![設定画面](assets/screenshots/settings.png) |
 
 </details>
 
-## Why Restic Tray?
+## なぜ Restic Tray か
 
-### Git is not a backup
+### Git はバックアップではない
 
-- **Git records committed history, not your live working directory**: Uncommitted edits, untracked files, stashes, and unpushed branches are lost if your drive fails.
-- **Entire folders are snapshotted, including `.git`**: Restic Tray backs up everything inside each folder (skipping only Git's temporary `.git/objects/pack/tmp_pack_*` pack files), so work in progress is preserved as-is.
-- **Most valuable files are not in Git**: Large binary assets in Unity projects, non-Git workspaces, creative projects, and local notes rarely belong in Git. Restic deduplicates data at the chunk level, so daily snapshots upload only what changed.
-- **Regenerable outputs stay out of your bucket**: Dependency and build caches (`node_modules/`, `target/`, `.venv/`, etc.) and Unity project-root generated folders (`Library`, `Temp`, `Logs`, `obj`, `Build`, `Builds`, `Assets\SerializedUdonPrograms`) are excluded by default so storage and upload time go to irreplaceable work. You can turn off built-in excludes (`useBasicExcludes`) if you want generated outputs backed up as well.
-- **A Git host is not an independent backup**: Force-pushes, accidental branch deletion, or repository removal wipe remote history. Backups are an independent copy governed by your own retention policy (`keepLast`, `keepDaily`, `keepWeekly`, `keepMonthly`).
-- **Use each tool for its strength**: Keep Git for collaboration and source history, and let Restic Tray answer *"give me this folder back as it was on Tuesday."* (Multi-PC handoff via `projectKey` is designed for non-Git projects and explicitly rejects folders containing `.git`.)
+- **Git が残すのはコミット済みの履歴であり、今の作業フォルダではない**: 未コミットの編集、未追跡ファイル、stash、push していないブランチやコミットは、PC やドライブが故障すれば失われます。
+- **フォルダ全体を `.git` ごと保存する**: Restic Tray は対象フォルダの中身を `.git` も含めて丸ごとスナップショットします（除外するのは Git の一時ファイル `.git/objects/pack/tmp_pack_*` のみ）。作業途中の状態もそのまま残ります。
+- **守りたいものの多くは、そもそも Git に入っていない**: Unity プロジェクトの大きなバイナリ素材、リポジトリ化していない作業フォルダ、文書やメモなどです。restic は重複排除を行うため、毎日スナップショットを取っても変更されたチャンクしか送信しません。
+- **再生成できるものは送らない**: 依存・ビルドキャッシュ（`node_modules/`、`target/`、`.venv/` 等）や、各 Unity プロジェクト直下の `Library`、`Temp`、`Logs`、`obj`、`Build`、`Builds`、`Assets\SerializedUdonPrograms` は既定で除外し、保存容量と転送時間を「作り直せない作業データ」に使います。生成物も残したい場合は基本の除外パターン（`useBasicExcludes`）をオフにできます。
+- **リモート Git だけではバックアップにならない**: force push や誤削除でリモート履歴は消えます。バックアップは独立したコピーとして、自分で決めた保持世代（`keepLast`、`keepDaily`、`keepWeekly`、`keepMonthly`）を守ります。
+- **役割を分けて併用する**: 共同作業とコード履歴は Git に任せ、「火曜日の時点のフォルダに戻したい」を Restic Tray が受け持ちます（複数 PC 引き継ぎの `projectKey` は Git 管理外プロジェクト向けで、`.git` を含むフォルダには付与できません）。
 
-### Why restic
+### なぜ restic か
 
-- **Client-side encryption before upload**: Restic encrypts all data and metadata on your PC using AES-256-CTR with Poly1305-AES authentication and `scrypt` key derivation ([restic encryption design](https://restic.readthedocs.io/en/stable/100_references.html#encryption)). Only ciphertext is stored in R2; your repository password never leaves your machine. Restic Tray stores credentials with Windows DPAPI and passes them to `restic.exe` only through environment variables.
-- **Deduplicated point-in-time snapshots**: Only changed chunks are uploaded, while every snapshot remains independently browsable and restorable as a complete folder tree.
-- **Inspect, diff, and selectively restore**: Browse files, diff two snapshots, and restore either an entire snapshot or specific subpaths from the GUI or via MCP (`list_snapshot_files`, `diff_snapshots`, `restore_snapshot` with `includePaths`).
-- **Automated restore verification**: `restic check --read-data-subset` downloads and verifies a slice of stored data. Restic Tray checks 5% every 7 days by default and notifies you via Windows toast if any error is found.
-- **No app lock-in**: Backups are stored in standard restic repository format (BSD 2-Clause open source), so you can always list and restore them using the official `restic` CLI alone (see [Recover Without Restic Tray](#recover-without-restic-tray)).
+- **送信前に PC 上で暗号化する**: restic はすべてのデータとメタデータを AES-256-CTR と Poly1305-AES MAC で暗号化・認証し、鍵はパスワードから `scrypt` で導出します（[restic 暗号化設計](https://restic.readthedocs.io/en/stable/100_references.html#encryption)）。R2 に置かれるのは暗号文だけであり、リポジトリパスワードは PC の外に出ません。Restic Tray は認証情報を Windows DPAPI で保護し、`restic.exe` へは環境変数でのみ渡します。
+- **重複排除で差分だけ送信**: 変わったチャンクだけを送りつつ、どのスナップショットもその時点の完全なフォルダツリーとして扱えます。
+- **中身を見て、比べて、選んで戻せる**: スナップショット画面や MCP（`list_snapshot_files`、`diff_snapshots`、`includePaths` 付き `restore_snapshot`）で差分確認と部分復元ができます。
+- **壊れていないか実際に読み戻して確かめる**: `restic check --read-data-subset` で保存データの一部を実際に読み戻して検証します。Restic Tray は既定で 7 日ごとに 5% を自動確認し、異常があれば Windows 通知で知らせます。
+- **アプリに縛られない**: 標準の restic リポジトリ（BSD 2-Clause OSS）のため、Restic Tray がなくても公式 `restic` コマンドだけで一覧確認と復元ができます（「[Restic Tray なしで復元する](#restic-tray-なしで復元する)」を参照）。
 
-### Why Cloudflare R2
+### なぜ Cloudflare R2 か
 
-- **Native S3-compatible backend**: Works directly with restic's built-in `s3:` backend — no proxy or extra sync layer required.
-- **Zero egress fees**: Cloudflare R2 charges no egress (download bandwidth) fees ([Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/)), so full restores and periodic read-back verification do not trigger download surcharges.
-- **Your bucket, your keys**: There is no backend server operated by the author, no telemetry, and no update-check phone-home traffic.
+- **S3 互換でそのまま使える**: restic 標準の `s3:` バックエンドで直接接続でき、中継ツールや追加の同期レイヤが不要です。
+- **取り出し（エグレス）料金がかからない**: Cloudflare R2 はデータ取り出しの帯域課金がありません（[Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/)）。復元や定期的な読み戻し確認でも転送料を気にせず運用できます。
+- **バケットも鍵も利用者のもの**: 作者が運営するサーバーは存在せず、テレメトリや更新確認などの外部通信も行いません。
 
-### Why a tray app with an MCP server
+### なぜトレイ常駐と MCP か
 
-- **Low-overhead background scheduling**: Periodic backups need a resident process. When minimized to the tray, Restic Tray pauses UI rendering and keeps idle CPU near zero (the installer smoke test verifies under 1 second of CPU time over 10 seconds in the tray).
-- **At-a-glance health & overdue alerts**: Overview displays time since the last successful backup and a 7-day hourly coverage grid, and raises a Windows toast notification if no backup succeeds within your threshold (default: 48 hours).
-- **AI coding agent integration**: Coding agents (Claude Code, Cursor, Claude Desktop, etc.) can verify backup status before risky refactors, run dry-runs, inspect snapshots, and restore files safely over MCP while destructive and prune-affecting operations remain opt-in.
+- **低負荷な常駐スケジューラ**: 定期バックアップには常駐が必要ですが、トレイ格納中は描画ループを止めて CPU 消費をほぼゼロに抑えます（インストーラの試験ではトレイ格納中 10 秒間の CPU 時間が 1 秒以下であることを検証しています）。
+- **ひと目で分かる保護状態と未実施アラート**: 概要画面で「最後に成功してからの経過時間」と直近 7 日間の 1 時間単位グリッドを表示し、成功が途絶えたら（既定 48 時間）Windows トースト通知で知らせます。
+- **AI コーディングエージェントとの連携**: Claude Code や Cursor などの MCP クライアントが、危険な作業の前にバックアップ状態を確認し、テスト実行や安全な復元を行えます（破壊的操作や Prune に関わる設定変更は既定で無効です）。
 
-## Features
+## 主な特徴
 
-- **Encrypted backups for Cloudflare R2 via Restic**: Uses Restic's native S3-compatible backend (`s3:https://<accountId>.r2.cloudflarestorage.com/<bucket>[/<prefix>]`) for client-side encrypted, deduplicated snapshots. Release bundles include the pinned, SHA-256-verified official `restic.exe` (v0.20.0; see [`scripts/download-restic.ps1`](scripts/download-restic.ps1)).
-- **Lightweight pure-Rust tray resident**: Built with `eframe`/`egui` 0.37 and `tray-icon` 0.26 with no WebView or browser runtime. Closing or minimizing hides the window to the system tray with near-zero idle CPU usage while the scheduler and MCP bridge stay active.
-- **Windows DPAPI secret isolation**: Cloudflare R2 credentials (`Access Key ID`, `Secret Access Key`) and the Restic repository password are encrypted via Windows DPAPI (`CryptProtectData` with secondary entropy and `Zeroize`) into `config\credentials.dat`. Secrets are never written to `config.json` and are passed to `restic.exe` only through environment variables (never CLI arguments).
-- **Built-in MCP server (`--mcp`)**: Exposes **22 tools** over stdio JSON-RPC 2.0 so AI coding agents can inspect status, manage folders, run dry-runs/backups, browse snapshots, and perform safe restores. Communicates with the running tray app over a mutual-token-authenticated local Windows Named Pipe (`reject_remote_clients(true)`), with automatic headless fallback when the tray app is closed.
-- **Declarative `config.json` & smart excludes**: Manage targets, drag-and-drop folders, built-in cache/build/temporary-file excludes (`useBasicExcludes`), Unity project-root excludes, marker-based `excludeIfPresent`, schedules (`dailyAt` or interval), periodic restore verification (`verifyEveryDays` / `verifyReadPercent`), overdue Windows toast alerts, snapshot folder size breakdown, and retention policies (`keepLast` / `keepDaily` / `keepWeekly` / `keepMonthly`) from either the GUI or `config.json`.
-- **Local SQLite (WAL) history & audit log**: Records every backup run (new/changed files, size delta, bytes stored, snapshot ID, duration) and every GUI/tray/MCP operation in `r2_restic_history.db`.
-- **Safe R2 cleanup & multi-layer guards**: Built-in pure-Rust S3 API client for prefix or bucket deletion with dry-run previews, exact bucket-name confirmation, and a 1.5-second press-and-hold guard in the GUI.
-- **Dark & Light themes**: High-contrast ink-and-paper palette (4.5:1+ text contrast) with a single lime signal accent and custom `egui::Painter` vector icons (no emoji).
-- **Multi-PC shared project handoff *(experimental)***: Single-writer coordination (`projectKey`, `writerState`, `release_project` / `takeover_project`) with subpath-rewritten restore and pre-takeover safety backups. Marked experimental pending extended multi-machine scheduled soak testing.
+- **Cloudflare R2（S3 互換）+ Restic 暗号化バックアップ**: Restic ネイティブの S3 互換バックエンド経由で、クライアント側暗号化・重複排除付きのスナップショットを Cloudflare R2 へ保存します。配布インストーラ／ZIP には、SHA-256 を検証済みの固定バージョン公式 `restic.exe`（v0.20.0）を同梱します（[`scripts/download-restic.ps1`](scripts/download-restic.ps1)）。
+- **タスクトレイ常駐 & 極小リソース消費**: WebView を使わない純 Rust（`eframe` / `egui` 0.37 + `tray-icon` 0.26）構成。ウィンドウを閉じたり最小化してもタスクトレイに常駐し、格納中の CPU 消費を抑えながら定期スケジューラと MCP ブリッジが稼働します。
+- **Windows DPAPI + Zeroize による秘密情報保護**: Cloudflare R2 の `Access Key ID` / `Secret Access Key` と Restic リポジトリパスワードは `config.json` に一切書き込まず、Windows DPAPI（`CryptProtectData` + 二次エントロピー + `Zeroize`）で暗号化して `config\credentials.dat` に分離保存します。`restic.exe` 起動時もコマンドライン引数には渡さず、環境変数経由でのみ注入します。
+- **AI エージェント向け MCP サーバー内蔵 (`restic-tray.exe --mcp`)**: 常駐アプリと Windows 名前付きパイプ（`reject_remote_clients(true)` + 256-bit 相互トークン認証）で通信する **22 個の MCP ツール** を提供。常駐アプリが未起動でもヘッドレスフォールバックで動作します。
+- **GUI と JSON の双方向設定 (`config.json`)**: バックアップ対象フォルダ（ドラッグ＆ドロップ対応）、組み込みの基本除外パターン（`useBasicExcludes`）・Unity プロジェクト直下除外・目印ファイルによる除外（`excludeIfPresent`）、定期スケジュール（間隔指定または毎日時刻 `schedule.dailyAt`）、定期復元確認（`verifyEveryDays` / `verifyReadPercent`）、未実施アラート通知（`notifyOverdueHours`）、スナップショット容量内訳、保持世代ポリシー（`keepLast` / `keepDaily` / `keepWeekly` / `keepMonthly`）を GUI からも `config.json` からも管理できます。
+- **ローカル SQLite (WAL) 実行履歴 & MCP 監査ログ**: バックアップの実行結果（新規・変更件数、前回比の増減、保存量、Snapshot ID、所要時間）と、GUI・トレイ・MCP からの操作監査ログを `r2_restic_history.db` に記録します。
+- **安全な R2 データ／バケット削除**: 内蔵の純 Rust S3 API クライアントにより、プレフィックス配下削除またはバケット全体の空化・削除に対応。GUI では Dry-Run 事前集計・バケット名手入力・1.5 秒長押しボタンによる多段誤操作防止を備えています。
+- **ダーク / ライト 2 テーマ**: 墨色と紙色の無彩色にライムを 1 色だけ配した高コントラスト設計（コントラスト比 4.5:1 以上、全アイコンは `egui::Painter` ベクター描画）。
+- **複数 PC 共有プロジェクトと引き継ぎ *(実験的機能)***: 単一ライター運用（`projectKey` / `writerState` / `release_project` / `takeover_project`）とサブパス読み替え復元・退避スナップショットに対応しています。長期の定期実行運用での実績がまだ限られるため、現時点では実験的機能として提供しています。
 
-## How It Compares
+## ほかの方法との比較
 
-| Aspect | Restic Tray | `restic` CLI + Windows Task Scheduler |
+| 項目 | Restic Tray | `restic` コマンドとタスクスケジューラ |
 | :--- | :--- | :--- |
-| **Configuration** | Desktop GUI and `config.json` | CLI flags, environment variables, and scripts |
-| **Secret storage** | Windows DPAPI (`credentials.dat`) + `Zeroize` | User-managed |
-| **Cloudflare R2 endpoint** | Built from Account ID / Bucket / Prefix in GUI | Hand-written URL and env vars |
-| **Unity-aware excludes** | Built in (project-root + marker-based) | Hand-written exclude files |
-| **Failure / overdue alerts** | Windows toast notifications (default: 48 h) | User-scripted |
-| **Periodic restore checks** | Built in (default: 5% every 7 days) | Separate scheduled task |
-| **AI agent control** | Built-in 22-tool MCP server (`--mcp`) | None |
-| **OS & storage support** | Windows 10+ x64 and Cloudflare R2 only | Everything restic supports |
+| **設定の方法** | 画面と `config.json` | コマンド、環境変数、スクリプト |
+| **秘密情報の保存** | Windows DPAPI（`credentials.dat`）で暗号化 | 利用者が用意する |
+| **R2 の接続先** | 画面入力から URL を自動組み立て | URL と環境変数を手で書く |
+| **Unity を考えた除外** | 既定で組み込み（プロジェクト直下・目印ファイル） | 自分で除外リストを書く |
+| **失敗・未実施の通知** | Windows 通知（既定 48 時間） | 自分で用意する |
+| **定期的な読み戻し確認** | 既定で 7 日ごとに 5% を自動検証 | 別にタスクを設定する |
+| **AI エージェント操作** | 22 ツール内蔵 MCP サーバー（`--mcp`） | なし |
+| **対応 OS と保存先** | Windows 10 以降 x64 と Cloudflare R2 のみ | restic が対応するすべて |
 
-If you are already comfortable writing and maintaining `restic` scripts with Task Scheduler, the CLI alone is sufficient. Restic Tray is for Windows users who want to get encrypted, verified periodic backups to Cloudflare R2 running quickly and safely.
+`restic` コマンドとタスクスケジューラを直接組み上げて運用できる人には、CLI だけで足ります。Restic Tray は、Windows から Cloudflare R2 への暗号化定期バックアップを手早く安全に始めたい人のためのアプリです。
 
-## Installation
+## インストール
 
-### Download from GitHub Releases (Windows x64)
+### GitHub Releases から導入（Windows x64）
 
-Download a bundle from [GitHub Releases](https://github.com/nayuengin/restic-tray/releases/latest) (all three bundle the pinned official `restic.exe` v0.20.0; requires Windows 10 / Windows Server 2016 or later and TLS 1.2+):
+[GitHub Releases](https://github.com/nayuengin/restic-tray/releases/latest) から利用形態に合うパッケージをダウンロードしてください（いずれも公式 `restic.exe` v0.20.0 を同梱しています。実行には Windows 10 / Windows Server 2016 以降および TLS 1.2 以降が必要です）。
 
-| Package | File pattern | Notes |
+| 配布形式 | ファイル名 | 特徴 |
 | :--- | :--- | :--- |
-| **NSIS Installer (Recommended)** | `Restic.Tray_<version>_x64-setup.exe` | Per-user install under `%LOCALAPPDATA%\Programs\Restic Tray`. Safely updates even while the tray app or `--mcp` is running. |
-| **MSI Installer** | `Restic.Tray_<version>_x64_ja-JP.msi` | Per-user Windows Installer package. |
-| **Portable ZIP** | `Restic.Tray_<version>_x64-portable.zip` | Extract anywhere and run `restic-tray.exe`. |
+| **NSIS インストーラ（推奨）** | `Restic.Tray_<version>_x64-setup.exe` | `%LOCALAPPDATA%\Programs\Restic Tray` へユーザー単位で導入。常駐アプリや `--mcp` 起動中でも安全に上書き更新可能。 |
+| **MSI インストーラ** | `Restic.Tray_<version>_x64_ja-JP.msi` | Windows Installer 形式（ユーザー単位導入）。 |
+| **Portable ZIP** | `Restic.Tray_<version>_x64-portable.zip` | 任意のフォルダに展開して `restic-tray.exe` を直接実行。 |
 
-#### Verifying downloads (Checksums & Build Provenance)
+#### SmartScreen 警告と配布物の検証（チェックサム & 来歴証明）
 
 > [!IMPORTANT]
-> Initial releases are **unsigned**. Windows Defender SmartScreen may show *"Windows protected your PC"* on first launch (choose **More info** → **Run anyway** after verifying the file below), and Windows 11 **Smart App Control** may block unsigned binaries. Verify downloaded files using both `SHA256SUMS.txt` and GitHub Artifact Attestations before running them.
+> 初期リリースは **コード署名なし（未署名）** で配布されます。初回実行時に Windows Defender SmartScreen の警告（「Windows によって PC が保護されました」）が表示される場合があります（検証後に「詳細情報」→「実行」で起動できます）。また Windows 11 の **Smart App Control** が有効な環境では未署名バイナリがブロックされる場合があります。実行前に必ず `SHA256SUMS.txt` と GitHub Artifact Attestations で配布物を確認してください。
 
 ```powershell
-# 1. Verify SHA-256 against SHA256SUMS.txt downloaded from the same release
+# 1. 同じリリースの SHA256SUMS.txt と照合する
 Get-FileHash -Algorithm SHA256 .\Restic.Tray_1.0.0_x64-setup.exe
 Get-Content .\SHA256SUMS.txt
 
-# 2. Verify GitHub Artifact Attestation (requires GitHub CLI `gh`)
+# 2. GitHub Artifact Attestation（ビルド来歴証明）を検証する（GitHub CLI `gh` が必要）
 gh attestation verify .\Restic.Tray_1.0.0_x64-setup.exe --repo nayuengin/restic-tray
 ```
 
-### Preparing Cloudflare R2
+### Cloudflare R2 を準備する
 
-Before configuring Restic Tray, create a bucket and a least-privilege API token in your Cloudflare Dashboard:
+Restic Tray を設定する前に、Cloudflare ダッシュボードで R2 バケットと最小権限の API トークンを用意します。
 
-1. Open **R2 Object Storage → Overview → Create bucket** and create a dedicated backup bucket (e.g., `my-restic-backups`).
-2. Copy your 32-character **Account ID** from **Account Details** (or the dashboard URL `https://dash.cloudflare.com/<ACCOUNT_ID>/r2/...`).
-3. Under **Account Details → API Tokens → Manage**, create an **Account API token** with **Object Read & Write** permission scoped to **Apply to specific buckets only** (select your backup bucket). Copy the **Access Key ID** and **Secret Access Key** immediately — they are shown only once.
-   - *Note*: A bucket-scoped `Object Read & Write` token supports backups, restores, pruning, prefix deletion, and emptying the bucket. Only deleting the bucket container itself from inside Restic Tray requires an `Admin Read & Write` token (otherwise delete the emptied bucket in the Cloudflare Dashboard).
+1. **R2 Object Storage → Overview → Create bucket** からバックアップ専用バケットを作成します（例: `my-restic-backups`）。
+2. **Account Details**（または URL `https://dash.cloudflare.com/<ACCOUNT_ID>/r2/...`）から 32 文字の **Account ID** を確認します。
+3. **Account Details → API Tokens → Manage** から **Account API token** を作成します。権限は **Object Read & Write** を選び、**Apply to specific buckets only** で対象バケットのみに限定することを推奨します。完了画面で **Access Key ID** と **Secret Access Key** を控えてください（1 度しか表示されません）。
+   - *補足*: バケット限定の `Object Read & Write` トークンで、バックアップ・復元・世代整理・プレフィックス削除・バケット空化まですべて実行できます。アプリからバケット本体まで一括削除したい場合のみ `Admin Read & Write` 権限が必要です（通常は空化後にダッシュボードでバケットを削除してください）。
 
-See [`docs/CLOUDFLARE_R2_SETUP.md`](docs/CLOUDFLARE_R2_SETUP.md) for step-by-step setup instructions, field mappings, and token rotation guidance (Japanese).
+詳しい手順・入力項目の対応表・トークン漏洩時のローテーション方法は [`docs/CLOUDFLARE_R2_SETUP.md`](docs/CLOUDFLARE_R2_SETUP.md) を参照してください。
 
-### Build from Source
+### ソースからビルド
 
-**Prerequisites (Windows x64):**
-- Windows 10 / Windows Server 2016 or later (x64) with TLS 1.2 or later (required by bundled `restic.exe` v0.18.0+)
-- Rust stable toolchain (MSRV **1.95**, `x86_64-pc-windows-msvc`) and Visual Studio C++ Build Tools
-- PowerShell 7 (`pwsh`)
-- Optional for building installers: NSIS (`makensis.exe`) and WiX Toolset 3.14 (`candle.exe`, `light.exe`) on `PATH`, plus Python 3 (standard library only) for `scripts/generate-icon.py` and `scripts/generate-third-party-notices.py`
+**前提環境（Windows x64）:**
+- Windows 10 / Windows Server 2016 以降（x64）および TLS 1.2 以降（同梱 `restic.exe` v0.18.0 以降の必須要件）
+- Rust stable（MSRV **1.95**、`x86_64-pc-windows-msvc`）および Visual Studio C++ ビルドツール
+- PowerShell 7（`pwsh`）
+- インストーラもビルドする場合: `PATH` 上に NSIS（`makensis.exe`）と WiX Toolset 3.14（`candle.exe` / `light.exe`）、アイコン・ライセンス表記再生成用に Python 3（標準ライブラリのみ）
 
 ```powershell
 git clone https://github.com/nayuengin/restic-tray.git
 cd restic-tray
 
-# Download and SHA-256-verify the pinned official restic.exe (v0.20.0) into binaries/restic.exe
+# 固定バージョンの公式 restic.exe (v0.20.0) を取得し SHA-256 検証のうえ binaries/restic.exe へ配置
 pwsh -NoProfile -File scripts/download-restic.ps1
 
-# Run in development mode
+# 開発起動
 cargo run
 
-# Build optimized release binary (target/release/restic-tray.exe)
+# リリースビルド (target/release/restic-tray.exe)
 cargo build --release --locked
 ```
 
-## Quick Start
+## クイックスタート
 
-1. Launch **Restic Tray** and open **設定** (Settings).
-2. Under **保存先** (Storage), enter your Cloudflare R2 **アカウント ID** (Account ID), **バケット** (Bucket), and optional **バケット内のフォルダ** (Prefix), then click **保存** (Save / `Ctrl+S`).
-3. Under **認証情報** (Credentials), enter your R2 **アクセスキー ID** (Access Key ID), **シークレットアクセスキー** (Secret Access Key), and a strong **リポジトリのパスワード** (Restic repository password), then click **認証情報を保存** (Save credentials).
+1. **Restic Tray** を起動し、左メニューの **設定** を開きます。
+2. **保存先** に Cloudflare R2 の **アカウント ID**、**バケット**、必要に応じて **バケット内のフォルダ（プレフィックス）** を入力して **保存**（`Ctrl+S`）します。
+3. **認証情報** に R2 の **アクセスキー ID**・**シークレットアクセスキー** と、バックアップ暗号化用の強力な **リポジトリのパスワード** を入力して **認証情報を保存** します（Windows DPAPI で暗号化保存）。
    > [!WARNING]
-   > **Store your Restic repository password outside Restic Tray (for example in a password manager or offline backup).**
-   > `config\credentials.dat` is encrypted with Windows DPAPI bound to your current PC and Windows user account. If you lose your PC or reinstall Windows, `credentials.dat` cannot be decrypted — R2 API tokens can be reissued from Cloudflare, but **losing the repository password makes your encrypted backups permanently unrecoverable**.
-4. Initialize the repository (**リポジトリを作成**) or verify an existing one (**接続を確認**).
-5. Open **フォルダ** (Folders) and add folders via **フォルダを追加** or drag-and-drop.
-6. Return to **概要** (Overview), run **テスト実行** (Dry-Run) to verify exclusions, then click **今すぐバックアップ** (Back up now). Enable scheduled backups under **設定 → スケジュール** once verified.
+   > **リポジトリのパスワードは必ずアプリとは別の場所（パスワード管理ツールやオフラインの控え）にも保管してください。**
+   > `config\credentials.dat` は Windows DPAPI でその PC のその Windows ユーザーに紐づけて暗号化されるため、PC の故障・紛失や Windows 再インストール時には復号できません。R2 の API トークンは再発行できますが、**リポジトリのパスワードを失うと R2 上の暗号化バックアップは二度と復元できません**。
+4. **リポジトリを作成**（既存リポジトリを使う場合は **接続を確認**）を実行します。
+5. **フォルダ** 画面で **フォルダを追加** を押すか、対象フォルダをウィンドウへドラッグ＆ドロップします。
+6. **概要** 画面で **テスト実行**（Dry-Run）により除外設定を確認したうえで **今すぐバックアップ** を実行し、問題なければ **設定 → スケジュール** を有効化します。
 
-### Start automatically on Windows sign-in
+### Windows サインイン時の自動起動
 
-Restic Tray does not currently register a Windows startup entry automatically. **Scheduled backups and overdue notifications only run while Restic Tray is running**, so after a Windows reboot backups will stay paused until the app is started again.
+現時点では、アプリ側で Windows の自動起動を登録する機能はありません。**定期バックアップと未実施通知はアプリが起動している間だけ動作する**ため、PC 再起動後にアプリを起動しないままだと、気づかないうちにバックアップが止まります。
 
-To launch Restic Tray minimized to the system tray whenever you sign in:
+Windows へのサインイン時にトレイへ格納した状態で自動起動させるには、次の手順でスタートアップへショートカットを置いてください。
 
-1. Press `Win + R`, type `shell:startup`, and press **Enter** to open your user Startup folder.
-2. Create a shortcut pointing to your `restic-tray.exe` with the `--minimized` argument:
-   - Target: `"%LOCALAPPDATA%\Programs\Restic Tray\restic-tray.exe" --minimized` (adjust the path if using the Portable ZIP).
+1. `Win + R` を押し、`shell:startup` と入力して **Enter** を押し、スタートアップフォルダを開きます。
+2. `restic-tray.exe` に `--minimized` 引数を付けたショートカットを作成します。
+   - リンク先: `"%LOCALAPPDATA%\Programs\Restic Tray\restic-tray.exe" --minimized`（Portable ZIP 版の場合は展開先のパスに読み替えてください）
 
-## Restoring Your Data
+## データを復元する
 
-### Restore from the GUI
+### アプリの画面から復元する
 
-1. Open **スナップショット** (Snapshots) and click **R2 から読み込む** to fetch the snapshot list.
-2. Select a snapshot on the left to view its metadata, inspect files (**ファイル一覧を表示**), or compare against another snapshot (**差分を表示**).
-3. Under **復元** (Restore), pick a **separate destination folder** (e.g., `D:\Restore\2026-11-26`). Restic Tray rejects drive roots (`C:\`) and protected Windows system paths (`C:\Windows`, `C:\Program Files`, etc.).
-   - Restic recreates the original drive-letter path hierarchy under the destination folder (for example, restoring a snapshot of `D:\Projects\SampleWorld` into `D:\Restore` places files under `D:\Restore\D\Projects\SampleWorld\...`).
-4. To restore only specific files or folders, enter comma-separated snapshot paths (e.g., `/D/Projects/SampleWorld/notes`) under **一部だけ復元する（任意）**, or leave blank for a full restore.
-   - Over MCP, you can run the same selective restore with `restore_snapshot` using `targetDir` and `includePaths`.
-5. Click **復元する** and confirm.
+1. 左メニューの **スナップショット** を開き、**R2 から読み込む** を押して一覧を取得します。
+2. 左の一覧から復元したいスナップショットを選びます。必要に応じて **ファイル一覧を表示** や **差分を表示** で中身を確認できます。
+3. **復元** セクションの **復元先フォルダ** に、**元の場所とは別の安全なフォルダ**（例: `D:\Restore\2026-11-26`）を指定します。ドライブ直下（`C:\`）や `C:\Windows`・`C:\Program Files` などのシステム領域は自動的に拒否されます。
+   - 復元先フォルダの下には、元のドライブ文字を含む階層構造でファイルが展開されます（例: `D:\Projects\SampleWorld` のスナップショットを `D:\Restore` へ復元すると `D:\Restore\D\Projects\SampleWorld\...` に配置されます）。
+4. 一部だけ復元したい場合は、**一部だけ復元する（任意）** にスナップショット内のパス（例: `/D/Projects/SampleWorld/notes`）をカンマ区切りで入力します（空欄なら全体復元）。MCP からは `restore_snapshot` の `includePaths` で同じ操作ができます。
+5. **復元する** を押して確認ダイアログで確定します。
 
-### Disaster recovery on a new PC
+### 新しい PC で復旧する（PC 紛失・故障時）
 
-1. Install Restic Tray on the new PC.
-2. Under **設定 → 保存先**, enter the same Cloudflare R2 **Account ID**, **Bucket**, and **Prefix**, and save.
-3. Under **設定 → 認証情報**, enter valid R2 API credentials (you can issue a fresh API token in Cloudflare if needed) and the **exact original Restic repository password** from your external backup/password manager, then save.
-4. Click **接続を確認** to verify repository access and integrity, then restore from **スナップショット**.
+1. 新しい PC に Restic Tray をインストールします。
+2. **設定 → 保存先** に、元の PC と同じ Cloudflare R2 の **アカウント ID**・**バケット**・**バケット内のフォルダ** を入力して保存します。
+3. **設定 → 認証情報** に、有効な R2 API トークン（Cloudflare ダッシュボードで新しく発行したもので構いません）と、**別に控えておいた元のリポジトリのパスワード** を入力して保存します。
+4. **接続を確認** でリポジトリへ接続できることを確かめたあと、**スナップショット** 画面から復元します。
 
-## Recover Without Restic Tray
+## Restic Tray なしで復元する
 
-Because Restic Tray writes a standard restic repository, you do not depend on this app to recover your files:
+保存先は標準の restic リポジトリのため、Restic Tray がなくても公式 `restic` コマンドだけで復元できます。
 
-1. Download the official Windows `restic.exe` binary from [restic/restic Releases](https://github.com/restic/restic/releases).
-2. In PowerShell, configure the repository URL and R2 S3 credentials for the current session:
+1. [restic/restic Releases](https://github.com/restic/restic/releases) から Windows 版の公式 `restic.exe` を入手します。
+2. PowerShell で、現在のセッションの環境変数に R2 の接続先とアクセスキーを設定します。
    ```powershell
-   $env:AWS_ACCESS_KEY_ID = "<your-r2-access-key-id>"
-   $env:AWS_SECRET_ACCESS_KEY = "<your-r2-secret-access-key>"
+   $env:AWS_ACCESS_KEY_ID = "<R2 のアクセスキー ID>"
+   $env:AWS_SECRET_ACCESS_KEY = "<R2 のシークレットアクセスキー>"
    $env:AWS_DEFAULT_REGION = "auto"
-   $env:RESTIC_REPOSITORY = "s3:https://<accountId>.r2.cloudflarestorage.com/<bucket>/<prefix>"
+   $env:RESTIC_REPOSITORY = "s3:https://<アカウント ID>.r2.cloudflarestorage.com/<バケット名>/<プレフィックス>"
    ```
    > [!TIP]
-   > Leave `RESTIC_PASSWORD` unset and let `restic` prompt you interactively for the repository password so it is not saved in your PowerShell command history. (If your repository is at the bucket root with no prefix, omit `/<prefix>`.)
-3. List snapshots and restore into a separate destination folder:
+   > リポジトリのパスワードは `$env:RESTIC_PASSWORD` に書かず、`restic` 実行時の対話プロンプトで入力してください（コマンドラインに秘密値を書くと PowerShell の履歴に残るためです）。プレフィックスを使っていない場合は末尾の `/<プレフィックス>` を省きます。
+3. スナップショット一覧を確認し、別のフォルダへ復元します。
    ```powershell
    .\restic.exe snapshots
-   .\restic.exe restore <snapshot-id> --target D:\Restore
+   .\restic.exe restore <スナップショット ID> --target D:\Restore
    ```
-   Restored files appear under `D:\Restore\<DriveLetter>\<original\path>\...`.
+   復元されたファイルは `D:\Restore\<ドライブ文字>\<元のパス>\...` 配下に展開されます。
 
-## MCP Integration (`--mcp`)
+## MCP 統合（`--mcp`）
 
-`restic-tray.exe --mcp` runs a stdio JSON-RPC 2.0 [Model Context Protocol](https://modelcontextprotocol.io/) server exposing **22 tools**:
+`restic-tray.exe --mcp` は [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) の stdio JSON-RPC 2.0 サーバーとして動作し、**全 22 ツール** を提供します。
 
-| Category | Tools |
+| カテゴリ | ツール |
 | :--- | :--- |
-| **Inspect & History** | `get_status`, `get_config`, `get_backup_history`, `list_snapshots`, `list_snapshot_files`, `diff_snapshots`, `get_size_breakdown` |
-| **Backup & Verify** | `run_backup`, `cancel_backup`, `init_repository`, `check_repository` |
-| **Configuration** | `update_storage_config`, `add_backup_target`, `remove_backup_target`, `update_schedule`, `update_retention_policy` |
-| **Restore & Destructive *(guarded)*** | `restore_snapshot`, `forget_prune`, `delete_r2_bucket` |
-| **Multi-PC Handoff *(experimental)*** | `get_project_sync_status`, `release_project`, `takeover_project` |
+| **状態確認・履歴** | `get_status`, `get_config`, `get_backup_history`, `list_snapshots`, `list_snapshot_files`, `diff_snapshots`, `get_size_breakdown` |
+| **バックアップ・検査** | `run_backup`, `cancel_backup`, `init_repository`, `check_repository` |
+| **設定・対象管理** | `update_storage_config`, `add_backup_target`, `remove_backup_target`, `update_schedule`, `update_retention_policy` |
+| **復元・破壊的操作 *(保護付き)*** | `restore_snapshot`, `forget_prune`, `delete_r2_bucket` |
+| **複数 PC 引き継ぎ *(実験的)*** | `get_project_sync_status`, `release_project`, `takeover_project` |
 
-**Safety defaults**: Secrets are never returned or accepted via MCP. Destructive operations (`forget_prune`, `delete_r2_bucket`, `takeover_project`) are disabled by default (`agent.allowPrune: false`, `agent.allowDeleteStorage: false`, `agent.allowHandoff: false`), default to `dryRun: true`, and require explicit confirmation parameters. While `agent.allowPrune` is `false`, MCP also blocks retention changes (`update_retention_policy`), enabling `autoPruneAfterBackup`, setting or changing `maintenanceAt`, and post-backup auto-pruning from MCP-initiated backups. `restore_snapshot` is enabled by default (`agent.allowRestore: true`) and restores into a separate validated `targetDir` rather than overwriting the original folder.
+**安全な初期設定**: MCP からは秘密情報を一切返却・受理しません。破壊的操作（`forget_prune`, `delete_r2_bucket`, `takeover_project`）は初期状態で無効（`agent.allowPrune: false`, `agent.allowDeleteStorage: false`, `agent.allowHandoff: false`）かつ既定 `dryRun: true` で、本実行には明示的な確認パラメータが必要です。`agent.allowPrune: false` のときは、保持ポリシー変更（`update_retention_policy`）、`update_schedule` での `autoPruneAfterBackup` 有効化・`maintenanceAt` の新規設定／変更、および MCP 起点バックアップ後の自動 Prune も抑止されます。一方、`restore_snapshot` は既定で有効（`agent.allowRestore: true`）ですが、元の場所を上書きせず別の検証済みフォルダ（`targetDir`）へ戻す操作です。
 
-### Register with Claude Code
+### Claude Code への登録
 
 ```powershell
 claude mcp add --scope user restic-tray -- "$env:LOCALAPPDATA\Programs\Restic Tray\restic-tray.exe" --mcp
 ```
 
-### Configure in `mcpServers` JSON (Claude Desktop / Cursor / etc.)
+### `mcpServers` JSON 設定（Claude Desktop / Cursor 等）
 
 ```json
 {
   "mcpServers": {
     "restic-tray": {
-      "command": "C:\\Users\\<YourUser>\\AppData\\Local\\Programs\\Restic Tray\\restic-tray.exe",
+      "command": "C:\\Users\\<ユーザー名>\\AppData\\Local\\Programs\\Restic Tray\\restic-tray.exe",
       "args": ["--mcp"]
     }
   }
 }
 ```
 
-See [`docs/AGENT.md`](docs/AGENT.md) for full tool schemas and parameters (Japanese).
+全ツールの詳細な引数と仕様は [`docs/AGENT.md`](docs/AGENT.md) を参照してください。
 
-## Configuration Overview
+## 設定の概要
 
-Runtime data is stored per user under `%LOCALAPPDATA%\io.github.nayuengin.restic-tray\`:
+実行時データはユーザーごとに `%LOCALAPPDATA%\io.github.nayuengin.restic-tray\` 配下へ保存されます。
 
-| File | Purpose |
+| ファイル | 役割 |
 | :--- | :--- |
-| `config.json` | Non-secret settings: R2 target (`r2`), folders (`targets`), excludes (`useBasicExcludes`, `globalExcludes`, `excludeIfPresent`), `schedule`, `retention`, `agent` policies, theme |
-| `config\credentials.dat` | Windows DPAPI-encrypted R2 Access Key ID, Secret Access Key, and Restic repository password |
-| `r2_restic_history.db` | SQLite (WAL) database storing backup runs, MCP/GUI audit logs, and multi-PC sync state |
-| `agent-bridge.json` | Ephemeral Named Pipe name and 256-bit mutual authentication token written while the tray app is running |
+| `config.json` | 非秘密の設定（R2 保存先 `r2`、対象フォルダ `targets`、除外設定 `useBasicExcludes` / `globalExcludes` / `excludeIfPresent`、スケジュール `schedule`、保持ルール `retention`、MCP ポリシー `agent`、テーマ） |
+| `config\credentials.dat` | Windows DPAPI 暗号化済みの R2 アクセスキー ID・シークレットアクセスキー・Restic リポジトリパスワード |
+| `r2_restic_history.db` | バックアップ履歴・MCP/GUI 監査ログ・複数 PC 同期状態を記録する SQLite (WAL) データベース |
+| `agent-bridge.json` | 常駐アプリ起動中のみ書き出される一時名前付きパイプ名と 256-bit 相互認証トークン |
 
-> Uninstalling Restic Tray does **not** delete `%LOCALAPPDATA%\io.github.nayuengin.restic-tray\` or your Cloudflare R2 bucket data. Remove them manually if you want a complete wipe.
+> Restic Tray をアンインストールしても `%LOCALAPPDATA%\io.github.nayuengin.restic-tray\` と Cloudflare R2 上のバックアップデータは削除されません。完全に消去したい場合は手動で削除してください。
 
-## FAQ
+## よくある質問
 
 <details>
-<summary>Does Restic Tray start automatically when I sign in to Windows?</summary>
+<summary>Windows を起動したら自動で動きますか？</summary>
 
-Not automatically yet. Because scheduled backups and overdue notifications only run while Restic Tray is running, place a shortcut to `restic-tray.exe --minimized` in your Startup folder (`Win + R` → `shell:startup`). See [Start automatically on Windows sign-in](#start-automatically-on-windows-sign-in).
+現時点では自動登録されません。定期バックアップと未実施通知はアプリが動いている間だけ働くため、`Win + R` → `shell:startup` に `restic-tray.exe --minimized` のショートカットを置いてください（[Windows サインイン時の自動起動](#windows-サインイン時の自動起動)）。
 
 </details>
 
 <details>
-<summary>Can I restore my data if I lose my PC? What if I forget the repository password?</summary>
+<summary>PC をなくしたら復元できますか？ パスワードを忘れたらどうなりますか？</summary>
 
-Yes, as long as you kept a copy of your **Restic repository password** outside the PC (you can always issue a new Cloudflare R2 API token). Because `credentials.dat` is encrypted with Windows DPAPI tied to the original PC and Windows user, it cannot be decrypted elsewhere — if the repository password is lost, the encrypted data in R2 cannot be recovered.
-
-</details>
-
-<details>
-<summary>Can Cloudflare read my backed-up files?</summary>
-
-No. Restic encrypts all file contents, filenames, and metadata on your PC before uploading to R2, and your repository password never leaves your machine.
+リポジトリのパスワードを別の場所に控えてあれば、新しい PC から復元できます（R2 の API トークンは Cloudflare ダッシュボードで再発行できます）。`credentials.dat` は元の PC のその Windows ユーザーでしか復号できないため、パスワードを忘れると R2 上のバックアップは二度と復元できません。
 
 </details>
 
 <details>
-<summary>Why is Unity's <code>Library</code> folder not included in my backups?</summary>
+<summary>Cloudflare はバックアップしたファイルの中身を読めますか？</summary>
 
-Unity's `Library`, `Temp`, `Logs`, `obj`, `Build`, `Builds`, and `Assets\SerializedUdonPrograms` directly under a Unity project root are regenerable caches/outputs and are excluded by default (`useBasicExcludes: true`) to save storage space and upload time. Identically named folders inside `Assets` or `Packages` are still backed up. If you want generated folders backed up too, turn off **基本の除外パターンを有効にする** on the **フォルダ** page.
-
-</details>
-
-<details>
-<summary>Can I back up Git repositories too?</summary>
-
-Yes. Restic Tray backs up the entire folder including `.git` (excluding only Git's temporary `.git/objects/pack/tmp_pack_*` files), preserving uncommitted changes, stashes, and unpushed commits. However, `.git` folders cannot be assigned a multi-PC `projectKey` — use Git itself to sync code across machines.
+読めません。ファイルの中身・ファイル名・メタデータはすべて送信前に PC 上で restic が暗号化し、パスワードは PC の外に出ません。
 
 </details>
 
 <details>
-<summary>How much does Cloudflare R2 cost?</summary>
+<summary>Unity の <code>Library</code> フォルダがバックアップに入っていないのはなぜですか？</summary>
 
-See [Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/) for current storage, operation, and free-tier terms. R2 charges zero egress fees, and Restic's chunk deduplication combined with Restic Tray's default cache excludes helps keep stored volume low.
-
-</details>
-
-<details>
-<summary>Why does Windows SmartScreen warn when I run the installer?</summary>
-
-Initial releases are distributed unsigned, so Windows Defender SmartScreen may warn on first launch. Verify `SHA256SUMS.txt` and `gh attestation verify` as described in [Verifying downloads](#verifying-downloads-checksums--build-provenance) before running.
+Unity プロジェクト直下の `Library`、`Temp`、`Logs`、`obj`、`Build`、`Builds`、`Assets\SerializedUdonPrograms` は再生成できるキャッシュのため、容量と転送時間を節約する目的で既定で除外しています（`useBasicExcludes: true`）。`Assets` や `Packages` 内の同名フォルダは除外されません。生成物も残したい場合は **フォルダ** 画面で **基本の除外パターンを有効にする** をオフにしてください。
 
 </details>
 
 <details>
-<summary>Will Restic Tray support other cloud storage providers, macOS/Linux, or an English UI?</summary>
+<summary>Git のリポジトリもバックアップできますか？</summary>
 
-The current project scope is Windows 10 / Windows Server 2016 or later (x64, TLS 1.2+), Cloudflare R2, and a Japanese UI. Feature requests outside this scope are welcome in GitHub Issues for discussion, without a commitment to implement them.
-
-</details>
-
-<details>
-<summary>Does Restic Tray send data anywhere other than my Cloudflare R2 bucket?</summary>
-
-No. There is no author-operated server, no analytics or telemetry, and no automatic update check network traffic.
+できます。`.git` を含めてフォルダ全体が保存されます（除外されるのは一時ファイル `.git/objects/pack/tmp_pack_*` のみ）。ただし複数 PC の引き継ぎ機能（`projectKey`）は `.git` を含むフォルダには使えないため、コードの同期は Git で行ってください。
 
 </details>
 
 <details>
-<summary>How do I get notified about new releases?</summary>
+<summary>Cloudflare R2 の料金はどのくらいかかりますか？</summary>
 
-Restic Tray has no built-in update checker. To receive release alerts, click **Watch → Custom → Releases** at the top of the [nayuengin/restic-tray](https://github.com/nayuengin/restic-tray) GitHub repository.
+最新の無料枠と単価は [Cloudflare R2 Pricing](https://developers.cloudflare.com/r2/pricing/) を参照してください。R2 はエグレス（取り出し）料金が無料で、restic の重複排除と基本の除外パターンにより保存容量も抑えられます。
 
 </details>
 
-## Documentation
+<details>
+<summary>インストーラで Windows SmartScreen の警告が出るのはなぜですか？</summary>
 
-- [Official Website & Online Docs](https://nayuengin.github.io/restic-tray/) ([Documentation Hub](https://nayuengin.github.io/restic-tray/docs/)) — Bilingual (EN / JA) installation, Cloudflare R2 setup, usage, MCP reference, backup/restore, troubleshooting, and FAQ
-- [`README.ja.md`](README.ja.md) — Japanese README
-- [`docs/CLOUDFLARE_R2_SETUP.md`](docs/CLOUDFLARE_R2_SETUP.md) — Step-by-step Cloudflare R2 bucket & API token setup guide (Japanese)
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Module map, R2/Restic integration, MCP trust boundary, and multi-PC handoff design (Japanese)
-- [`docs/AGENT.md`](docs/AGENT.md) — Complete reference for all 22 MCP tools (Japanese)
-- [`CHANGELOG.md`](CHANGELOG.md) — Release history and upgrade migration notes
+初期リリースはコード署名なしで配布しているためです。実行前に「[SmartScreen 警告と配布物の検証](#smartscreen-警告と配布物の検証チェックサム--来歴証明)」の手順で `SHA256SUMS.txt` と `gh attestation verify` を確認してください。
 
-## Support Policy & Disclaimer
+</details>
 
-- **Supported versions**: Only the **latest release** is supported. Bug fixes and security updates are not backported to older versions.
-- **No SLA**: Maintained on a best-effort basis with no guaranteed response or fix timelines.
-- **Semantic versioning**: Follows [Semantic Versioning](https://semver.org/); breaking changes are documented with migration notes in [`CHANGELOG.md`](CHANGELOG.md).
-- **Project scope**: Windows 10 / Windows Server 2016 or later (x64, TLS 1.2+), Cloudflare R2, and Japanese UI. Requests outside this scope are welcome as ideas, with no commitment to implement them.
-- **Backup responsibility**: In addition to the MIT License warranty disclaimer, **Restic Tray does not guarantee the integrity or recoverability of your backups**. Always test restoring your data periodically (using both the built-in restore check and manual test restores).
+<details>
+<summary>Cloudflare R2 以外の保存先、macOS/Linux、英語 UI に対応予定はありますか？</summary>
 
-## Contributing & Security
+現在の対応範囲は Windows 10 / Windows Server 2016 以降（x64、TLS 1.2 以降必須）・Cloudflare R2・日本語 UI です。範囲外の要望も GitHub Issues でアイデアとして受け付けていますが、実装は約束していません。
 
-- **Maintenance model**: This repository is maintained by AI maintainers under the direction of the owner (`@nayuengin`). Operational rules and authority boundaries are documented in [`AGENTS.md`](AGENTS.md).
-- **Contributing**: Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) before opening a pull request. Small fixes and documentation improvements are welcome directly; please open an issue first for new features. AI-assisted coding is fully welcome as long as the AI tool(s) and scope are disclosed in the PR.
-- **Security**: Please report vulnerabilities privately via GitHub Private Vulnerability Reporting as described in [`SECURITY.md`](SECURITY.md). Do not open public issues for security bugs.
+</details>
 
-## License
+<details>
+<summary>自分の R2 バケット以外にデータを送信しますか？</summary>
 
-Licensed under the [MIT License](LICENSE).
-Bundled third-party components (including `restic.exe`, BSD 2-Clause) and statically linked Rust crates are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+送信しません。作者運営のサーバー、テレメトリ、更新確認通信はいずれもありません。
+
+</details>
+
+<details>
+<summary>新しいバージョンが出たことをどう知ればよいですか？</summary>
+
+アプリ内に自動更新確認はありません。GitHub リポジトリ [nayuengin/restic-tray](https://github.com/nayuengin/restic-tray) の上部にある **Watch → Custom → Releases** を有効にすると新リリースの通知を受け取れます。
+
+</details>
+
+## ドキュメント
+
+- [公式サイト・オンラインドキュメント](https://nayuengin.github.io/restic-tray/)（[ドキュメント一覧](https://nayuengin.github.io/restic-tray/docs/)）— 導入・チェックサム照合・Cloudflare R2 初期設定・基本操作・MCP 統合・復元手順・トラブルシューティング・FAQ（日本語 / English）
+- [`README.en.md`](README.en.md) — 英語版 README
+- [`docs/CLOUDFLARE_R2_SETUP.md`](docs/CLOUDFLARE_R2_SETUP.md) — Cloudflare R2 バケット・API トークン作成とアプリ設定手順
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — モジュール責務・R2/Restic 接続方式・MCP 信頼境界・複数 PC 引き継ぎ設計
+- [`docs/AGENT.md`](docs/AGENT.md) — 全 22 個の MCP ツール仕様
+- [`CHANGELOG.md`](CHANGELOG.md) — 変更履歴と移行手順
+
+## サポート方針と免責
+
+- **サポート対象バージョン**: **最新リリースのみ** を対象とします。過去バージョンへの修正のバックポートは行いません。
+- **SLA なし**: ベストエフォートでの運用であり、返信や修正の期限（SLA）は約束しません。
+- **セマンティックバージョニング**: [Semantic Versioning](https://semver.org/) に従い、破壊的変更はメジャーバージョンでのみ行います。変更内容と移行手順は [`CHANGELOG.md`](CHANGELOG.md) に記載します。
+- **対応範囲**: Windows 10 / Windows Server 2016 以降（x64、TLS 1.2 以降必須）・Cloudflare R2・日本語 UI を前提としています。範囲外の要望（他 OS・他保存先・多言語化等）はアイデアとして受け付けますが、実装は約束しません。
+- **バックアップ内容の免責**: MIT ライセンスの無保証条項に加え、**本アプリはバックアップの完全性および復元可能性を保証しません**。定期的な復元確認機能や手動のテスト復元により、復元できることを利用者自身で確認してください。
+
+## 参加・セキュリティ
+
+- **運用体制**: 本リポジトリはオーナー（`@nayuengin`）の指揮のもと AI メンテナが管理しています。AI メンテナの責務と権限境界は [`AGENTS.md`](AGENTS.md) に定めています。
+- **コントリビューション**: Issue の作成や PR の手順は [`CONTRIBUTING.md`](CONTRIBUTING.md) および [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) を確認してください。小さな修正やドキュメント改善は直接 PR 歓迎です。機能追加や大きな変更は先に Issue で相談してください。AI によるコーディングも、使用した AI と担当範囲を PR で開示することを条件に全面的に歓迎します。
+- **セキュリティ報告**: 脆弱性は公開 Issue ではなく、[`SECURITY.md`](SECURITY.md) に記載の GitHub Private Vulnerability Reporting から非公開で報告してください。
+
+## ライセンス
+
+[MIT License](LICENSE) のもとで公開されています。
+同梱する `restic.exe`（BSD 2-Clause）および静的リンクされる依存クレートのライセンス表記は [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) を参照してください。
