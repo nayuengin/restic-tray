@@ -69,7 +69,7 @@ Vulnerabilities that break Restic Tray's documented security invariants (see [`d
 
 - **Compromised same-user session**: An attacker who already has arbitrary code execution under the **same Windows user account** can access user-scoped DPAPI secrets and `%LOCALAPPDATA%\io.github.nayuengin.restic-tray\agent-bridge.json` by Windows OS design.
 - **External account compromise**: Compromised Cloudflare accounts, R2 buckets, or API keys leaked outside Restic Tray.
-- **Windows SmartScreen / Smart App Control warnings**: Initial releases are intentionally distributed **unsigned**; see [`README.md`](README.md#verifying-downloads-checksums--build-provenance) for checksum and Artifact Attestation verification instructions.
+- **Windows SmartScreen / Smart App Control warnings**: Initial releases are intentionally distributed **unsigned**; see [`README.en.md`](README.en.md#verifying-downloads-checksums--build-provenance) for checksum and Artifact Attestation verification instructions.
 - **Upstream `restic` vulnerabilities**: Please report vulnerabilities in `restic` itself directly to the [restic security policy](https://github.com/restic/restic/security/policy). Once an upstream fix is released, we will update the pinned `restic.exe` version and SHA-256 hash in `scripts/download-restic.ps1`.
 
 ---
