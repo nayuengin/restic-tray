@@ -166,7 +166,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `pem-rfc7468` | `1.0.0` | `Apache-2.0 OR MIT` | <https://github.com/RustCrypto/formats> |
 | `peniko` | `0.6.1` | `Apache-2.0 OR MIT` | <https://github.com/linebender/peniko> |
 | `percent-encoding` | `2.3.2` | `MIT OR Apache-2.0` | <https://github.com/servo/rust-url/> |
-| `pin-project-lite` | `0.2.17` | `Apache-2.0 OR MIT` | <https://github.com/taiki-e/pin-project-lite> |
+| `pin-project-lite` | `0.2.19` | `Apache-2.0 OR MIT` | <https://github.com/taiki-e/pin-project-lite> |
 | `png` | `0.18.1` | `MIT OR Apache-2.0` | <https://github.com/image-rs/image-png> |
 | `polycool` | `0.4.0` | `MIT OR Apache-2.0` | <https://github.com/linebender/kurbo> |
 | `potential_utf` | `0.1.6` | `Unicode-3.0` | <https://github.com/unicode-org/icu4x> |
@@ -189,7 +189,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `serde` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
 | `serde_core` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
 | `serde_json` | `1.0.154` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
-| `sha2` | `0.11.2` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
+| `sha2` | `0.11.3` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
 | `sharded-slab` | `0.1.7` | `MIT` | <https://github.com/hawkw/sharded-slab> |
 | `simd-adler32` | `0.3.10` | `MIT` | <https://github.com/mcountryman/simd-adler32> |
 | `skrifa` | `0.44.0` | `MIT OR Apache-2.0` | <https://github.com/googlefonts/fontations> |
@@ -393,7 +393,7 @@ Applies to:
 - `itoa 1.0.18` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `lazy_static 1.5.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `once_cell 1.21.4` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `pin-project-lite 0.2.17` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `pin-project-lite 0.2.19` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
 - `serde 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `serde_core 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `serde_json 1.0.154` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
@@ -1382,7 +1382,7 @@ THE SOFTWARE.
 Applies to:
 
 - `md-5 0.11.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `sha2 0.11.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `sha2 0.11.3` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 Copyright (c) 2016-2026 The RustCrypto Project Developers
