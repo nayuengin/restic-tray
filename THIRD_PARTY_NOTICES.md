@@ -186,9 +186,9 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `schannel` | `0.1.30` | `MIT` | <https://github.com/steffengy/schannel-rs> |
 | `scopeguard` | `1.2.0` | `MIT OR Apache-2.0` | <https://github.com/bluss/scopeguard> |
 | `self_cell` | `1.3.0` | `Apache-2.0 OR GPL-2.0-only` | <https://github.com/Voultapher/self_cell> |
-| `serde` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
-| `serde_core` | `1.0.229` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
-| `serde_json` | `1.0.154` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
+| `serde` | `1.0.230` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
+| `serde_core` | `1.0.230` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/serde> |
+| `serde_json` | `1.0.157` | `MIT OR Apache-2.0` | <https://github.com/serde-rs/json> |
 | `sha2` | `0.11.3` | `MIT OR Apache-2.0` | <https://github.com/RustCrypto/hashes> |
 | `sharded-slab` | `0.1.7` | `MIT` | <https://github.com/hawkw/sharded-slab> |
 | `simd-adler32` | `0.3.10` | `MIT` | <https://github.com/mcountryman/simd-adler32> |
@@ -394,9 +394,9 @@ Applies to:
 - `lazy_static 1.5.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `once_cell 1.21.4` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `pin-project-lite 0.2.19` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
-- `serde 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `serde_core 1.0.229` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
-- `serde_json 1.0.154` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `serde 1.0.230` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `serde_core 1.0.230` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `serde_json 1.0.157` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `smol_str 0.2.2` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `thiserror 2.0.21` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 - `utf8-zero 0.8.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
