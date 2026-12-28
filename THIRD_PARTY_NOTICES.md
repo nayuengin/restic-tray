@@ -154,7 +154,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `miniz_oxide` | `0.9.1` | `MIT OR Zlib OR Apache-2.0` | <https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide> |
 | `mio` | `1.2.4` | `MIT` | <https://github.com/tokio-rs/mio> |
 | `moxcms` | `0.8.1` | `BSD-3-Clause OR Apache-2.0` | <https://github.com/awxkee/moxcms.git> |
-| `muda` | `0.21.2` | `Apache-2.0 OR MIT` | <https://github.com/tauri-apps/muda> |
+| `muda` | `0.22.3` | `Apache-2.0 OR MIT` | <https://github.com/tauri-apps/muda> |
 | `native-tls` | `0.2.18` | `MIT OR Apache-2.0` | <https://github.com/rust-native-tls/rust-native-tls> |
 | `nohash-hasher` | `0.2.0` | `Apache-2.0 OR MIT` | <https://github.com/paritytech/nohash-hasher> |
 | `nu-ansi-term` | `0.50.3` | `MIT` | <https://github.com/nushell/nu-ansi-term> |
@@ -207,7 +207,7 @@ For dual- or multi-licensed crates (`OR` expressions), this distribution elects 
 | `tracing-core` | `0.1.36` | `MIT` | <https://github.com/tokio-rs/tracing> |
 | `tracing-log` | `0.2.0` | `MIT` | <https://github.com/tokio-rs/tracing> |
 | `tracing-subscriber` | `0.3.23` | `MIT` | <https://github.com/tokio-rs/tracing> |
-| `tray-icon` | `0.26.1` | `MIT OR Apache-2.0` | <https://github.com/tauri-apps/tray-icon> |
+| `tray-icon` | `0.29.0` | `MIT OR Apache-2.0` | <https://github.com/tauri-apps/tray-icon> |
 | `typenum` | `1.20.1` | `MIT OR Apache-2.0` | <https://github.com/paholg/typenum> |
 | `unicode-general-category` | `1.1.0` | `Apache-2.0` | <https://github.com/yeslogic/unicode-general-category> |
 | `unicode-properties` | `0.1.5` | `(MIT OR Apache-2.0) AND Unicode-3.0` | <https://github.com/unicode-rs/unicode-properties> |
@@ -1664,8 +1664,8 @@ Apache License
 
 Applies to:
 
-- `muda 0.21.2` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
-- `tray-icon 0.26.1` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
+- `muda 0.22.3` (`Apache-2.0 OR MIT`, file: `LICENSE-MIT`)
+- `tray-icon 0.29.0` (`MIT OR Apache-2.0`, file: `LICENSE-MIT`)
 
 ```text
 MIT License

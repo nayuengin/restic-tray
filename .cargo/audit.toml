@@ -1,0 +1,11 @@
+# cargo-audit configuration (Security workflow: `cargo audit --deny yanked`)
+#
+# RUSTSEC-2026-0724 (zbus < 6.9.0, D-Bus message handling DoS):
+# zbus is a Linux-only transitive dependency (eframe -> accesskit_unix/atspi
+# -> zbus) and is not included in the Windows distribution
+# (verified with `cargo tree --target x86_64-pc-windows-msvc`).
+# No fixed 5.x release exists, and upstream (accesskit_unix/atspi) has not
+# migrated to zbus 6 yet. Ignore until the eframe/accesskit stack moves to
+# zbus >= 6.9.0, then remove this entry.
+[advisories]
+ignore = ["RUSTSEC-2026-0724"]
