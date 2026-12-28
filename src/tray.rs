@@ -69,7 +69,7 @@ impl SystemTrayHandle {
             item_open_config.id().clone(),
             item_quit.id().clone(),
         );
-        MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
+        MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
             if event.id == id_open {
                 show(&ctrl);
             } else if event.id == id_backup_now || event.id == id_dry_run {
@@ -85,7 +85,7 @@ impl SystemTrayHandle {
                 // `logic` closes the window once it runs, which needs the window visible.
                 window::show_main();
             }
-        }));
+        })));
 
         Some(Self { _tray: tray })
     }
